@@ -1,0 +1,40 @@
+{{ 'practice-products.css' | asset_url | stylesheet_tag }}
+
+{% assign practice_collection = collections.practice %}
+
+<section class="practice-products" aria-labelledby="PracticeProductsTitle">
+  <h1 id="PracticeProductsTitle">{{ page.title | escape }}</h1>
+
+  <ul class="practice-products__grid" role="list">
+    {% for product in practice_collection.products limit: 8 %}
+      {% assign price_variant = product.selected_or_first_available_variant %}
+      {% assign compare_at_price = price_variant.compare_at_price | default: 0 %}
+
+      <li>
+        {% if product.featured_image != blank %}
+          {% assign image_alt = product.featured_image.alt | default: product.title %}
+          {{
+            product.featured_image
+            | image_url: width: 720
+            | image_tag:
+              widths: '240, 360, 480, 720',
+              sizes: '(min-width: 750px) 230px, 50vw',
+              loading: 'lazy',
+              alt: image_alt
+          }}
+        {% endif %}
+
+        <p>{{ product.title | escape }}</p>
+        <p>{{ price_variant.price | money }}</p>
+
+        {% if product.available == false %}
+          <mark>Sold out</mark>
+        {% elsif compare_at_price > price_variant.price %}
+          <mark>Sale</mark>
+        {% endif %}
+      </li>
+    {% else %}
+      <li>No products found in this collection.</li>
+    {% endfor %}
+  </ul>
+</section>
